@@ -261,6 +261,17 @@ export default function Footer(props: Props) {
 
                 <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-muted-foreground">{copyright}</p>
+
+                    <div className="flex items-center gap-2.5">
+                        <span
+                            className="block h-0.5 w-5 shrink-0"
+                            style={{ backgroundColor: "var(--fto-red)" }}
+                        />
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground">
+                            Part of{" "}
+                            <span className="text-primary">Sport Group Indonesia</span>
+                        </p>
+                    </div>
                 </div>
             </div>
 
