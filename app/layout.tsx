@@ -25,6 +25,14 @@ export const metadata: Metadata = {
     default: "From The Origin (FTO) | Sport Tourism & Travel Experience Management",
     template: "%s | From The Origin (FTO)",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
   description:
     "From The Origin (FTO) adalah perusahaan sport tourism dan travel experience management berbasis di Indonesia yang menghadirkan perjalanan personal, curated, dan end-to-end untuk individu, komunitas, dan perusahaan.",
   keywords: [
@@ -46,7 +54,7 @@ export const metadata: Metadata = {
     "event travel",
     "jalan-jalan",
     "travel",
-    
+
   ],
   authors: [{ name: "From The Origin (FTO)" }],
   creator: "From The Origin (FTO)",
@@ -95,6 +103,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://fromtheorigin.id",
   },
+  themeColor: "#C8102E",
 };
 
 const jsonLd = {
@@ -102,8 +111,8 @@ const jsonLd = {
   "@type": "Organization",
   name: "From The Origin",
   alternateName: "FTO",
-  url: "https://fto.id",
-  logo: "https://fto.id/logo-fto.png",
+  url: "https://fromtheorigin.id",
+  logo: "https://fromtheorigin.id/icon.png",
   description:
     "Sport Tourism & Travel Experience Management company based in Indonesia.",
   slogan:
@@ -119,6 +128,13 @@ const jsonLd = {
   ],
 };
 
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "From The Origin",
+  url: "https://fromtheorigin.id",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -126,20 +142,27 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={cn("h-full", "antialiased", "scroll-smooth", geistSans.variable, geistMono.variable, "font-sans", roboto.variable, robotoSlabHeading.variable)}
     >
       <body className="min-h-full flex flex-col">
 
         {children}
+        <Analytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLd),
           }}
         />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd),
+          }}
+        />
       </body>
-      <Analytics />
     </html>
   );
 }

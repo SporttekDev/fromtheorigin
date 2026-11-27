@@ -1,183 +1,140 @@
-import { getWaLink, mosaicCards } from "@/lib/data";
-import { Button } from "./ui/button";
 import Image from "next/image";
 import Link from "next/link";
 
+import { getWaLink, mosaicCards } from "@/lib/data";
+import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+
+/* ────────────────────────────────────────────────────────────
+ * Ukuran gambar (atribut `sizes` next/image)
+ *  < md   : kartu carousel 68vw (maks 288px)
+ *  md–lg  : kartu carousel 288px
+ *  ≥ lg   : kolom samping 280px, kolom tengah = 100vw - 624px
+ * ──────────────────────────────────────────────────────────── */
 const SIZES = {
-    mobile: "100vw",
+    side: "(min-width: 1024px) 280px, (min-width: 768px) 288px, 68vw",
+    center:
+        "(min-width: 1024px) calc(100vw - 624px), (min-width: 768px) 288px, 68vw",
+} as const;
 
-    tablet:
-        "(min-width: 768px) and (max-width: 1023px) calc(50vw - 1rem)",
-
-    desktopSide:
-        "(min-width: 1024px) 280px",
-
-    desktopCenter:
-        "(min-width: 1536px) 960px, (min-width: 1280px) calc(100vw - 600px), calc(100vw - 560px)",
+/* ────────────────────────────────────────────────────────────
+ * Konfigurasi panel — SATU DOM untuk semua ukuran layar.
+ *
+ * mosaicCards index:
+ *   0 Sport Tourism · 1 Corporate Travel · 2 Travel Booking
+ *   3 Community Tours · 4 Tailor-Made Travel
+ *
+ * < lg : carousel geser horizontal (urutan = urutan array ini)
+ * ≥ lg : mosaic 3 kolom — kiri (0, 1), tengah (2, 3), kanan (4, span 2 baris)
+ * ──────────────────────────────────────────────────────────── */
+type Panel = {
+    cardIndex: number;
+    /** penempatan grid di desktop (≥ lg) */
+    desktopClassName: string;
+    sizes: string;
+    /** hanya untuk gambar LCP — satu saja */
+    priority?: boolean;
+    /** fokus crop di carousel (< lg), mis. "object-[25%_center]" */
+    mobileImageClassName?: string;
+    /** fokus crop di desktop (≥ lg), mis. "lg:object-[center_65%]" */
+    imageClassName?: string;
 };
+
+const PANELS: Panel[] = [
+    {
+        cardIndex: 0, // Sport Tourism — kiri atas
+        sizes: SIZES.side,
+        desktopClassName: "lg:col-start-1 lg:row-start-1",
+    },
+    {
+        cardIndex: 2, // Travel Booking — tengah atas
+        sizes: SIZES.center,
+        priority: true,
+        desktopClassName: "lg:col-start-2 lg:row-start-1",
+    },
+    {
+        cardIndex: 1, // Corporate Travel — kiri bawah
+        sizes: SIZES.side,
+        desktopClassName: "lg:col-start-1 lg:row-start-2",
+    },
+    {
+        cardIndex: 3, // Community Tours — tengah bawah
+        sizes: SIZES.center,
+        desktopClassName: "lg:col-start-2 lg:row-start-2",
+    },
+    {
+        cardIndex: 4, // Tailor-Made Travel — kanan, span 2 baris
+        sizes: SIZES.side,
+        desktopClassName: "lg:col-start-3 lg:row-start-1 lg:row-span-2",
+    },
+];
+
+function MosaicPanel({ panel }: { panel: Panel }) {
+    const card = mosaicCards[panel.cardIndex];
+    if (!card) return null;
+
+    return (
+        <div
+            className={cn(
+                "relative aspect-4/5 w-[68vw] max-w-72 shrink-0 snap-center overflow-hidden rounded-2xl",
+                "md:w-72",
+                "lg:aspect-auto lg:w-auto lg:max-w-none lg:shrink lg:snap-align-none",
+                panel.desktopClassName
+            )}
+        >
+            <Image
+                src={card.src}
+                alt={card.alt}
+                fill
+                priority={panel.priority}
+                sizes={panel.sizes}
+                className={cn(
+                    "object-cover object-center",
+                    panel.mobileImageClassName,
+                    "lg:object-center",
+                    panel.imageClassName
+                )}
+            />
+
+            {/* Overlay gradasi: gelap di bawah (label), lebih terang di tengah */}
+            <div className="absolute inset-0 bg-linear-to-t from-secondary-foreground/70 via-secondary-foreground/20 to-secondary-foreground/35" />
+
+            <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-widest text-white/90">
+                {card.label}
+            </span>
+        </div>
+    );
+}
 
 export default function Hero() {
     return (
-        <section id="hero" className="relative isolate w-full overflow-hidden h-dvh lg:h-[98dvh] min-h-155 max-h-240">
-            {/* ── Global dim overlay ── */}
-            <div
-                className="absolute inset-0 z-10 pointer-events-none"
-                style={{
-                    background:
-                        "radial-gradient(ellipse 80% 50% at center, rgba(8,12,28,0.78) 0%, rgba(8,12,28,0.50) 40%, transparent 100%)",
-                }}
-            />
+        <section
+            id="hero"
+            className={cn(
+                "relative isolate flex w-full flex-col justify-center gap-10 overflow-hidden bg-secondary-foreground lg:bg-transparent",
+                "min-h-dvh pb-10 pt-24 md:pt-28",
+                // Desktop: panel jadi latar penuh, teks menimpa di tengah
+                "lg:block lg:h-[98dvh] lg:max-h-240 lg:min-h-155 lg:gap-0 lg:p-0"
+            )}
+        >
+            {/* ── Dim overlay tengah (desktop saja — menjaga judul terbaca) ── */}
+            <div className="pointer-events-none absolute inset-0 z-10 hidden bg-[radial-gradient(ellipse_80%_50%_at_center,rgba(8,12,28,0.78)_0%,rgba(8,12,28,0.5)_40%,transparent_100%)] lg:block" />
 
-            {/* ── Mobile background: single full-bleed image ── */}
-            <div className="absolute inset-0 z-0 md:hidden">
-                <Image
-                    src={mosaicCards[2].src}
-                    alt={mosaicCards[2].alt}
-                    fill
-                    priority                      // ← LCP image, wajib priority
-                    className="object-cover"
-                    sizes={SIZES.mobile}
-                />
-                <div className="absolute inset-0 bg-secondary-foreground/50" />
-            </div>
-
-            {/* ── Tablet mosaic: 2×2 grid ── */}
-            <div
-                className="absolute inset-0 z-0 hidden md:grid lg:hidden gap-3 pt-16 px-3"
-                style={{
-                    gridTemplateColumns: "1fr 1fr",
-                    gridTemplateRows: "1fr 1fr",
-                }}
-            >
-                {[mosaicCards[0], mosaicCards[2], mosaicCards[1], mosaicCards[3]].map(
-                    (card) => (
-                        <div key={card.src} className="relative overflow-hidden rounded-xl">
-                            <Image
-                                loading="lazy"
-                                src={card.src}
-                                alt={card.alt}
-                                fill
-                                className="object-cover"
-                                sizes={SIZES.tablet}
-                            />
-                            <div className="absolute inset-0 bg-secondary-foreground/55" />
-                            <span className="absolute bottom-2.5 left-2.5 text-[9px] font-bold uppercase tracking-widest text-white/80">
-                                {card.label}
-                            </span>
-                        </div>
-                    )
-                )}
-            </div>
-
-            {/* ── Desktop mosaic: 3-kolom asimetris ── */}
-            <div
-                className="absolute inset-0 z-0 hidden lg:grid gap-4 pt-20 px-4"
-                style={{
-                    gridTemplateColumns: "minmax(220px, 280px) 1fr minmax(220px, 280px)",
-                    gridTemplateRows: "1fr 1fr",
-                }}
-            >
-                {/* Kiri atas */}
-                <div className="relative overflow-hidden rounded-2xl">
-                    <Image
-                        loading="lazy"
-                        src={mosaicCards[0].src}     // kiri atas
-                        alt={mosaicCards[0].alt}
-                        fill
-                        className="object-cover"
-                        sizes={SIZES.desktopSide}
-                    />
-                    <div className="absolute inset-0 bg-secondary-foreground/60" />
-                    <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-widest text-white/90">
-                        {mosaicCards[0].label}
-                    </span>
-                </div>
-
-                {/* Tengah atas */}
-                <div className="relative overflow-hidden rounded-2xl">
-                    <Image
-                        src={mosaicCards[2].src}
-                        alt={mosaicCards[2].alt}
-                        fill
-                        className="object-cover object-[center_65%]"
-                        sizes={SIZES.desktopCenter}
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-secondary-foreground/60" />
-                    <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-widest text-white/90">
-                        {mosaicCards[2].label}
-                    </span>
-                </div>
-
-                {/* Kanan — span 2 baris */}
-                <div
-                    className="relative overflow-hidden rounded-2xl"
-                    style={{ gridColumn: "3", gridRow: "1 / 3" }}
-                >
-                    <Image
-                        loading="lazy"
-                        src={mosaicCards[4].src}
-                        alt={mosaicCards[4].alt}
-                        fill
-                        className="object-cover"
-                        sizes={SIZES.desktopSide}
-                    />
-                    <div className="absolute inset-0 bg-secondary-foreground/60" />
-                    <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-widest text-white/90">
-                        {mosaicCards[4].label}
-                    </span>
-                </div>
-
-                {/* Kiri bawah */}
-                <div className="relative overflow-hidden rounded-2xl">
-                    <Image
-                        loading="lazy"
-                        src={mosaicCards[1].src}
-                        alt={mosaicCards[1].alt}
-                        fill
-                        className="object-cover"
-                        sizes={SIZES.desktopSide}
-                    />
-                    <div className="absolute inset-0 bg-secondary-foreground/60" />
-                    <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-widest text-white/90">
-                        {mosaicCards[1].label}
-                    </span>
-                </div>
-
-                {/* Tengah bawah */}
-                <div className="relative overflow-hidden rounded-2xl">
-                    <Image
-                        src={mosaicCards[3].src}
-                        alt={mosaicCards[3].alt}
-                        fill
-                        className="object-cover object-[center_80%]"
-                        sizes={SIZES.desktopCenter}
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-secondary-foreground/60" />
-                    <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-widest text-white/90">
-                        {mosaicCards[3].label}
-                    </span>
-                </div>
-            </div>
-
-            {/* ── Teks + CTA overlay ── */}
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4">
-                <p className="mb-3 text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">
+            {/* ── Teks + CTA ──
+                < lg : di atas carousel (tidak menimpa gambar)
+                ≥ lg : overlay di tengah mosaic */}
+            <div className="relative z-20 flex flex-col items-center px-4 text-center lg:absolute lg:inset-0 lg:justify-center">
+                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60 md:text-[11px]">
                     Sport & Travel Experience Management
                 </p>
 
-                <h1
-                    className="font-heading text-[clamp(2.8rem,8vw,4.5rem)] 2xl:text-[6rem] font-bold uppercase leading-none tracking-[-0.01em] text-white drop-shadow-[0_2px_32px_rgba(0,0,0,0.5)]">
+                <h1 className="font-heading text-[clamp(2.8rem,8vw,4.5rem)] font-bold uppercase leading-none tracking-[-0.01em] text-white drop-shadow-[0_2px_32px_rgba(0,0,0,0.5)] 2xl:text-[6rem]">
                     <span className="block">From</span>
-                    <span className="block" style={{ color: "var(--fto-red)" }}>The</span>
+                    <span className="block text-(--fto-red)">The</span>
                     <span className="block">Origin</span>
                 </h1>
 
-                <div
-                    className="my-4 md:my-5 h-0.75 w-40 sm:w-50 md:w-70 lg:w-[320px] xl:w-100 rounded-full"
-                    style={{ backgroundColor: "var(--fto-red)" }}
-                />
+                <div className="my-4 h-0.75 w-40 rounded-full bg-(--fto-red) sm:w-50 md:my-5 md:w-70 lg:w-80 xl:w-100" />
 
                 <p className="max-w-65 text-sm leading-relaxed text-white/70 md:max-w-sm md:text-base">
                     Curating seamless sport, travel & leisure experiences worldwide
@@ -208,6 +165,19 @@ export default function Hero() {
                         <Link href="#services">Lihat Layanan</Link>
                     </Button>
                 </div>
+            </div>
+
+            {/* ── Panel: carousel geser (< lg) → mosaic 3 kolom (≥ lg) ── */}
+            <div
+                className={cn(
+                    "relative z-0 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1",
+                    "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                    "lg:absolute lg:inset-0 lg:grid lg:snap-none lg:grid-cols-[minmax(220px,280px)_1fr_minmax(220px,280px)] lg:grid-rows-2 lg:gap-4 lg:overflow-visible lg:px-4 lg:pb-4 lg:pt-20"
+                )}
+            >
+                {PANELS.map((panel) => (
+                    <MosaicPanel key={panel.cardIndex} panel={panel} />
+                ))}
             </div>
         </section>
     );

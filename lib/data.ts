@@ -48,31 +48,31 @@ export const faqs = [
 export const mosaicCards = [
     {
         id: "sport",
-        src: "/images/hero-sport-tourism.jpg",
+        src: "/images/hero-sport-tourism.png",
         alt: "Tennis sport tourism",
         label: "Sport Tourism",
     },
     {
         id: "corporate",
-        src: "/images/hero-corporate-travel.jpg",
+        src: "/images/hero-corporate-travel.png",
         alt: "Corporate team travel",
         label: "Corporate Travel",
     },
     {
         id: "flight",
-        src: "/images/hero-travel-booking.jpg",
+        src: "/images/hero-travel-booking.png",
         alt: "Flight travel booking",
         label: "Travel Booking",
     },
     {
         id: "community",
-        src: "/images/hero-community-tour.jpg",
+        src: "/images/hero-community-tour.png",
         alt: "Community group tour",
         label: "Community Tours",
     },
     {
         id: "tailor",
-        src: "/images/hero-tailor-made.jpg",
+        src: "/images/hero-tailor-made.png",
         alt: "Tailor-made luxury travel",
         label: "Tailor-Made Travel",
     },
